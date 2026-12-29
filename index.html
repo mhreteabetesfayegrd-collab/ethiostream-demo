@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14110d">
+<title>EthioStream demo</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+<link rel="modulepreload" href="net.js">
+<link rel="modulepreload" href="downloads.js">
+<link rel="modulepreload" href="player.js">
+<script src="demo.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-lib" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 5l4 15"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="f" d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path class="f" d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path class="f" d="M6 5l9 7-9 7zM16 5h2v14h-2z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path class="f" d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-done" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
+
+<p id="offline" class="bar" role="status" hidden>You are offline. Your downloads still play.</p>
+
+<main id="login" class="screen" hidden>
+  <h1>EthioStream</h1>
+  <form id="f-phone">
+    <label for="phone">Your phone number</label>
+    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0911 223344" required>
+    <div id="pw-box" hidden>
+      <label for="pw">Test password</label>
+      <input id="pw" type="password" autocomplete="current-password">
+    </div>
+    <button class="main">Send code</button>
+  </form>
+  <form id="f-code" hidden>
+    <label for="code">Type the 6-digit code from the SMS</label>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+    <button class="main">Log in</button>
+    <button type="button" id="b-again" class="text">Change number</button>
+  </form>
+</main>
+
+<main id="home" class="screen" hidden>
+  <h1>New music</h1>
+  <ul id="tracks" class="list"></ul>
+  <button id="b-more" class="wide" hidden>Show more songs</button>
+  <p id="home-empty" class="empty" hidden></p>
+</main>
+
+<main id="library" class="screen" hidden>
+  <h1>Library</h1>
+  <p id="lib-info" class="dim"></p>
+  <ul id="downloads" class="list"></ul>
+  <p id="lib-empty" class="empty" hidden>No downloads yet. On Home, tap the arrow beside a song to keep it on this phone.</p>
+</main>
+
+<main id="settings" class="screen" hidden>
+  <h1>Settings</h1>
+  <button id="b-saver" class="row" role="switch" aria-checked="true">
+    <span><b>Data Saver</b><small id="saver-text"></small></span><i class="switch"></i>
+  </button>
+  <section>
+    <h2>Premium</h2>
+    <p id="prem-text" class="dim"></p>
+    <div id="plans"></div>
+    <p class="dim">Pay with telebirr, CBE Birr or M-Pesa.</p>
+  </section>
+  <section>
+    <h2>Storage</h2>
+    <p id="store-text" class="dim"></p>
+  </section>
+  <button id="b-logout" class="wide">Log out</button>
+</main>
+
+<main id="player" class="screen" hidden>
+  <button id="b-close" class="icon" aria-label="Close player"><svg><use href="#i-back"/></svg></button>
+  <div id="p-tile" class="tile big" aria-hidden="true"></div>
+  <h1 id="p-title"></h1>
+  <p id="p-artist" class="dim"></p>
+  <input id="p-seek" type="range" min="0" max="1" step="1" value="0" aria-label="Position in the song">
+  <p class="times"><span id="p-now">0:00</span><span id="p-len">0:00</span></p>
+  <div class="controls">
+    <button id="p-prev" class="icon" aria-label="Previous song"><svg><use href="#i-prev"/></svg></button>
+    <button id="p-play" class="icon play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+    <button id="p-next" class="icon" aria-label="Next song"><svg><use href="#i-next"/></svg></button>
+  </div>
+  <p id="p-source" class="dim" role="status"></p>
+</main>
+
+<p id="toast" class="bar" role="alert" hidden></p>
+<footer id="dock" hidden>
+  <div id="mini" hidden>
+    <a href="#player"><b id="m-title"></b><small id="m-artist"></small></a>
+    <button id="m-play" class="icon" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+  </div>
+  <nav>
+    <a href="#home"><svg><use href="#i-home"/></svg>Home</a>
+    <a href="#library"><svg><use href="#i-lib"/></svg>Library</a>
+    <a href="#settings"><svg><use href="#i-set"/></svg>Settings</a>
+  </nav>
+</footer>
+</body>
+</html>
