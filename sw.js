@@ -1,6 +1,6 @@
 // Keeps the app itself on the phone, so it opens with no network. Songs are not handled
 // here: downloads live in IndexedDB, and /stream goes straight to the network.
-const CACHE = 'app-cc97f5310117';
+const CACHE = 'app-7fb76a525cd4';
 // Relative, so the app also works from a sub-folder.
 const SHELL = ['./', 'app.css', 'app.js', 'net.js', 'downloads.js', 'player.js',
   'app.webmanifest', 'demo.js', 'icon-192.png'].map(u => new URL(u, location).pathname);
